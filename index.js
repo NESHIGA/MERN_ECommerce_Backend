@@ -1,10 +1,84 @@
+// const express = require('express');
+// const mongoose = require('mongoose');
+// const cors = require('cors');
+// const app = express();
+// app.use(cors());
+// app.use(express.json());
+// mongoose.connect('mongodb://Neshiga_05:Neshiga2007@ac-gf8lfl9-shard-00-00.biwex0s.mongodb.net:27017,ac-gf8lfl9-shard-00-01.biwex0s.mongodb.net:27017,ac-gf8lfl9-shard-00-02.biwex0s.mongodb.net:27017/?ssl=true&replicaSet=atlas-8jlmoj-shard-0&authSource=admin&appName=Cluster0')
+//   .then(() => console.log('MongoDB Connected'))
+//   .catch((err) => console.log('DB Error:', err));
+// const expenseSchema = new mongoose.Schema({
+//   id: {
+//    type: String, 
+//    required: true, 
+//    unique: true 
+//   },
+//   category: { 
+//     type: String, 
+//     required: true
+//    },
+//   price: { 
+//     type: Number, 
+//     required: true 
+//   },
+//   expenseName: { 
+//     type: String, 
+//     required: true 
+//   }
+// });
+// const Expense = mongoose.model('Expense', expenseSchema);
+// app.post('/expenses', async (req, res) => {
+//   try {
+//     const newExpense = new Expense(req.body);
+//     await newExpense.save();
+//     res.status(201).json({ message: 'Expense Added!', data: newExpense });
+//   } catch (err) {
+//     res.status(400).json({ error: err.message });
+//   }
+// });
+// app.get('/expenses', async (req, res) => {
+//   try {
+//     const expenses = await Expense.find();
+//     res.json(expenses);
+//   } catch (err) {
+//     res.status(500).json({ error: err.message });
+//   }
+// });
+// app.put('/expenses/:id', async (req, res) => {
+//   try {
+//     const updated = await Expense.findOneAndUpdate(
+//       { id: req.params.id },
+//       req.body,
+//       { new: true }
+//     );
+//     if (!updated) return res.status(404).json({ message: 'ID not found' });
+//     res.json({ message: 'Expense Updated!', data: updated });
+//   } catch (err) {
+//     res.status(400).json({ error: err.message });
+//   }
+// });
+// app.delete('/expenses/:id', async (req, res) => {
+//   try {
+//     const deleted = await Expense.findOneAndDelete({ id: req.params.id });
+//     if (!deleted) return res.status(404).json({ message: 'ID not found' });
+//     res.json({ message: 'Expense Deleted!' });
+//   } catch (err) {
+//     res.status(500).json({ error: err.message });
+//   }
+// });
+// app.listen(5000, () => console.log('Server running on port 5000'));
+
+// ------------------------------------------------------------------------------
+
+
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
-
 const app = express();
-app.use(express.json({ limit: '10mb' })); // Image URL & file upload rendukkum support pannum
-app.use(cors());
+app.use(express.json({ limit: '10mb' })); 
+app.use(cors({
+   origin:['https://mern-ecom-frontend-ashen.vercel.app/']
+}));
 
 mongoose.connect('mongodb://Neshiga_05:Neshiga2007@ac-gf8lfl9-shard-00-00.biwex0s.mongodb.net:27017,ac-gf8lfl9-shard-00-01.biwex0s.mongodb.net:27017,ac-gf8lfl9-shard-00-02.biwex0s.mongodb.net:27017/?ssl=true&replicaSet=atlas-8jlmoj-shard-0&authSource=admin&appName=Cluster0')
   .then(() => console.log('MongoDB is Connected'))
@@ -18,21 +92,17 @@ const orderSchema = new mongoose.Schema({
   status: { type: String, default: 'Order Placed' },
   orderDate: { type: Date, default: Date.now }
 });
-
 const Order = mongoose.model('Order', orderSchema);
-
 app.post('/orders', async (req, res) => {
   try {
     const { productName, price, quantity, imageUrl } = req.body;
     const newOrder = new Order({ productName, price, quantity, imageUrl });
     await newOrder.save();
-    res.status(201).json({ message: 'Order placed successfully!', order: newOrder });
+    res.status(201).json({ message:'Order placed successfully!', order: newOrder });
   } catch (error) {
     res.status(500).json({ message: 'Error saving order', error });
   }
 });
-
-// Get All Orders (GET)
 app.get('/orders', async (req, res) => {
   try {
     const orders = await Order.find().sort({ orderDate: -1 });
@@ -42,7 +112,6 @@ app.get('/orders', async (req, res) => {
   }
 });
 
-// Update Order Status (PUT)
 app.put('/orders/:id', async (req, res) => {
   try {
     const updatedOrder = await Order.findByIdAndUpdate(
@@ -56,7 +125,6 @@ app.put('/orders/:id', async (req, res) => {
   }
 });
 
-// Delete Order (DELETE)
 app.delete('/orders/:id', async (req, res) => {
   try {
     await Order.findByIdAndDelete(req.params.id);
@@ -70,7 +138,7 @@ const PORT = 5000;
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
-
+// // ------------------------------------------------
 
 
 
